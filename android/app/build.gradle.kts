@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "com.tether.tether"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // whisper_ggml pins NDK 29.0.13113456; use the highest required (NDKs are
+    // backward compatible) so the native plugin configures correctly.
+    ndkVersion = "29.0.13113456"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
