@@ -89,4 +89,28 @@ class SyncRepository {
       });
     }
   }
+
+  Future<void> pushSharedUpdate({
+    required String relationshipId,
+    required String? toUser,
+    required String message,
+    required int attachedScore,
+    required String bandId,
+  }) async {
+    await _db.from('shared_updates').insert({
+      'relationship_id': relationshipId,
+      'from_user': userId,
+      'to_user': toUser,
+      'message': message,
+      'attached_score': attachedScore,
+      'band': bandId,
+    });
+  }
+
+  /// The other member's id in a relationship row (may be null if unpaired).
+  String? partnerId(Map<String, dynamic> relationship) {
+    final a = relationship['member_a'] as String?;
+    final b = relationship['member_b'] as String?;
+    return a == userId ? b : a;
+  }
 }
