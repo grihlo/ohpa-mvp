@@ -11,7 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
     url: Secrets.supabaseUrl,
-    anonKey: Secrets.supabaseAnonKey,
+    publishableKey: Secrets.supabasePublishableKey,
   );
   repo = SyncRepository(Supabase.instance.client);
   await repo.ensureSignedIn();

@@ -36,7 +36,7 @@ class SyncRepository {
         .select()
         .or('member_a.eq.$userId,member_b.eq.$userId')
         .limit(1);
-    return (rows as List).isEmpty ? null : rows.first as Map<String, dynamic>;
+    return rows.isEmpty ? null : rows.first;
   }
 
   /// Push a completed check-in's synced fields (NEVER the transcript/audio).
@@ -112,5 +112,52 @@ class SyncRepository {
     final a = relationship['member_a'] as String?;
     final b = relationship['member_b'] as String?;
     return a == userId ? b : a;
+  }
+
+  /// Realtime stream of shared updates addressed to me, newest first.
+  Stream<List<Map<String, dynamic>>> sharedUpdatesStream(
+      String relationshipId) {
+    return _db
+        .from('shared_updates')
+        .stream(primaryKey: ['id'])
+        .eq('relationship_id', relationshipId)
+        .order('created_at')
+        .map((rows) => rows
+            .where((r) => r['from_user'] != userId) // partner's updates only
+            .toList()
+            .reversed
+            .toList()
+            .cast<Map<String, dynamic>>());
+  }
+
+  /// Partner's recent scores (oldest -> newest) for the trend summary.
+  Future<List<int>> partnerScoreHistory(String relationshipId) async {
+    final rel = await currentRelationship();
+    final partner = rel == null ? null : partnerId(rel);
+    if (partner == null) return [];
+    final rows = await _db
+        .from('check_ins')
+        .select('score, ts')
+        .eq('relationship_id', relationshipId)
+        .eq('user_id', partner)
+        .order('ts', ascending: true);
+    return [for (final r in rows as List) (r['score'] as num).toInt()];
+  }
+
+  /// Days since the partner's most recent check-in (0 if today, 99 if never).
+  Future<int> partnerMissedDays(String relationshipId) async {
+    final rel = await currentRelationship();
+    final partner = rel == null ? null : partnerId(rel);
+    if (partner == null) return 0;
+    final rows = await _db
+        .from('check_ins')
+        .select('ts')
+        .eq('relationship_id', relationshipId)
+        .eq('user_id', partner)
+        .order('ts', ascending: false)
+        .limit(1);
+    if ((rows as List).isEmpty) return 99;
+    final last = DateTime.parse(rows.first['ts'] as String);
+    return DateTime.now().difference(last).inDays;
   }
 }

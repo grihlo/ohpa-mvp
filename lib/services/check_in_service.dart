@@ -16,6 +16,7 @@ class CheckInService {
     required this.transcriber,
     required AnalyzeFn analyze,
     required this.wearable,
+    // ignore: prefer_initializing_formals -- keep the public `analyze:` arg name
   }) : _analyze = analyze;
 
   Future<CheckIn> run({
