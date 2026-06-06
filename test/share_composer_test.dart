@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tether/models/band.dart';
-import 'package:tether/services/share_composer.dart';
+import 'package:ohpa/models/band.dart';
+import 'package:ohpa/services/share_composer.dart';
 
 void main() {
   test('default message per band matches Appendix B', () {

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tether.tether"
+    namespace = "com.ohpa.ohpa"
     compileSdk = flutter.compileSdkVersion
     // whisper_ggml pins NDK 29.0.13113456; use the highest required (NDKs are
     // backward compatible) so the native plugin configures correctly.
@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.tether.tether"
+        applicationId = "com.ohpa.ohpa"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

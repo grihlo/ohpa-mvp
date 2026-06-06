@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tether/models/band.dart';
+import 'package:ohpa/models/band.dart';
 
 void main() {
   test('bandForScore maps each range to the correct band', () {

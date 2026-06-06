@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tether/services/analyzer.dart';
+import 'package:ohpa/services/analyzer.dart';
 
 void main() {
   test('counts positive language and marks meds taken', () {

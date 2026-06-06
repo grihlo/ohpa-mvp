@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tether/models/analysis.dart';
-import 'package:tether/models/band.dart';
-import 'package:tether/models/wearable_sample.dart';
-import 'package:tether/services/scorer.dart';
+import 'package:ohpa/models/analysis.dart';
+import 'package:ohpa/models/band.dart';
+import 'package:ohpa/models/wearable_sample.dart';
+import 'package:ohpa/services/scorer.dart';
 
 Analysis _analysis({
   required int pos,

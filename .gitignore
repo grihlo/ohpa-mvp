@@ -46,3 +46,6 @@ app.*.map.json
 
 # Tether secrets — never commit real keys
 /lib/config/secrets.dart
+
+# Local Claude Code tooling state
+/.claude/

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tether/services/analyzer.dart';
-import 'package:tether/services/check_in_service.dart';
-import 'package:tether/services/transcriber.dart';
-import 'package:tether/services/wearable_provider.dart';
+import 'package:ohpa/services/analyzer.dart';
+import 'package:ohpa/services/check_in_service.dart';
+import 'package:ohpa/services/transcriber.dart';
+import 'package:ohpa/services/wearable_provider.dart';
 
 void main() {
   test('runs the full loop offline with canned transcript', () async {

@@ -15,16 +15,16 @@ Future<void> main() async {
   );
   repo = SyncRepository(Supabase.instance.client);
   await repo.ensureSignedIn();
-  runApp(const TetherApp());
+  runApp(const OhpaApp());
 }
 
-class TetherApp extends StatelessWidget {
-  const TetherApp({super.key});
+class OhpaApp extends StatelessWidget {
+  const OhpaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Tether',
+      title: 'OhPa',
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF4A6FA5),
         useMaterial3: true,
