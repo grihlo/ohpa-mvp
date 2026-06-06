@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:record/record.dart';
+import 'package:path_provider/path_provider.dart';
 import '../main.dart' show repo;
 import '../config/secrets.dart';
 import '../models/check_in.dart';
@@ -8,6 +10,7 @@ import '../services/share_composer.dart';
 import '../services/transcriber.dart';
 import '../services/voice_prompt.dart';
 import '../services/wearable_provider.dart';
+import '../services/whisper_transcriber.dart' show WhisperTranscriber;
 import 'widgets/score_badge.dart';
 
 class CheckInScreen extends StatefulWidget {
@@ -32,6 +35,9 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   late final _analyzer = Analyzer();
   final _voice = VoicePrompt();
+  final _recorder = AudioRecorder();
+  String? _audioPath;
+  bool _recording = false;
 
   @override
   void initState() {
@@ -42,16 +48,40 @@ class _CheckInScreenState extends State<CheckInScreen> {
   @override
   void dispose() {
     _voice.dispose();
+    _recorder.dispose();
     _transcriptCtrl.dispose();
     _messageCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _answer() async {
-    setState(() => _busy = true);
-    // MVP: canned transcript (real mic/Whisper added in Task 17).
-    final transcript = await CannedTranscriber().transcribe('');
-    _transcriptCtrl.text = transcript;
+    if (_demoMode) {
+      // Canned path: instant transcript, no mic.
+      final transcript = await CannedTranscriber().transcribe('');
+      _transcriptCtrl.text = transcript;
+      setState(() => _stage = _Stage.transcript);
+      return;
+    }
+    if (await _recorder.hasPermission()) {
+      final dir = await getTemporaryDirectory();
+      final path = '${dir.path}/answer.m4a';
+      await _recorder.start(const RecordConfig(), path: path);
+      setState(() {
+        _audioPath = path;
+        _recording = true;
+      });
+    }
+  }
+
+  Future<void> _stopAndTranscribe() async {
+    setState(() {
+      _recording = false;
+      _busy = true;
+    });
+    await _recorder.stop();
+    final transcriber = WhisperTranscriber();
+    final text = await transcriber.transcribe(_audioPath ?? '');
+    _transcriptCtrl.text = text;
     setState(() {
       _stage = _Stage.transcript;
       _busy = false;
@@ -136,9 +166,11 @@ class _CheckInScreenState extends State<CheckInScreen> {
               style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 32),
           FilledButton.icon(
-            onPressed: _answer,
-            icon: const Icon(Icons.mic),
-            label: const Text('Tap to answer'),
+            onPressed: _recording ? _stopAndTranscribe : _answer,
+            icon: Icon(_recording ? Icons.stop : Icons.mic),
+            label: Text(_recording
+                ? 'Tap to stop'
+                : (_demoMode ? 'Tap to answer (demo)' : 'Tap to answer')),
           ),
           const SizedBox(height: 12),
           TextButton.icon(
