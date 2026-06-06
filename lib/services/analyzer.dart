@@ -34,12 +34,14 @@ Analysis keywordFallbackAnalysis(String transcript) {
   final medsTaken = !_missedMedsRe.hasMatch(lower);
   final sentiment =
       pos > neg ? 'positive' : (neg > pos ? 'negative' : 'neutral');
-  final firstSentence = transcript.split(RegExp(r'(?<=[.!?])\s')).first.trim();
-  final summary = firstSentence.isEmpty
-      ? 'Check-in recorded.'
-      : (firstSentence.length > 120
-          ? '${firstSentence.substring(0, 117)}...'
-          : firstSentence);
+  // Content-light, sentiment-derived summary. Deliberately NOT a verbatim slice
+  // of the transcript: the summary is synced in structured_report, and raw
+  // transcript text must never leave the device (spec §11).
+  final summary = switch (sentiment) {
+    'positive' => 'Sounds like a good day overall.',
+    'negative' => 'Sounds like a tougher day today.',
+    _ => 'A steady, ordinary day.',
+  };
   return Analysis(
     mood: sentiment,
     energy: pos > neg ? 'good' : (neg > pos ? 'low' : 'ok'),
