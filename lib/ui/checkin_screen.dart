@@ -6,6 +6,7 @@ import '../services/analyzer.dart';
 import '../services/check_in_service.dart';
 import '../services/share_composer.dart';
 import '../services/transcriber.dart';
+import '../services/voice_prompt.dart';
 import '../services/wearable_provider.dart';
 import 'widgets/score_badge.dart';
 
@@ -30,9 +31,17 @@ class _CheckInScreenState extends State<CheckInScreen> {
   static const _question = 'How are you feeling this morning?';
 
   late final _analyzer = Analyzer();
+  final _voice = VoicePrompt();
+
+  @override
+  void initState() {
+    super.initState();
+    _voice.play(_question);
+  }
 
   @override
   void dispose() {
+    _voice.dispose();
     _transcriptCtrl.dispose();
     _messageCtrl.dispose();
     super.dispose();
@@ -130,6 +139,12 @@ class _CheckInScreenState extends State<CheckInScreen> {
             onPressed: _answer,
             icon: const Icon(Icons.mic),
             label: const Text('Tap to answer'),
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: () => _voice.play(_question),
+            icon: const Icon(Icons.volume_up),
+            label: const Text('Replay question'),
           ),
         ],
       );
