@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../config/secrets.dart';
 import '../models/analysis.dart';
 
 const _positiveWords = [
@@ -51,4 +54,60 @@ Analysis keywordFallbackAnalysis(String transcript) {
     positiveHits: pos,
     negativeHits: neg,
   );
+}
+
+class Analyzer {
+  final http.Client _client;
+  Analyzer({http.Client? client}) : _client = client ?? http.Client();
+
+  static const _system =
+      'You analyze a short spoken daily well-being check-in. '
+      'Return ONLY a JSON object with keys: '
+      'mood (one word), energy (one word), sleep (one word), activity (one word), '
+      'medsTaken (boolean: false ONLY if they say they forgot/missed/skipped a dose), '
+      'sentiment ("positive"|"neutral"|"negative"), summary (one warm sentence), '
+      'positiveHits (integer count of positive cues), negativeHits (integer count of negative cues). '
+      'No prose, no markdown fences.';
+
+  Future<Analysis> analyze(String transcript) async {
+    try {
+      final res = await _client
+          .post(
+            Uri.parse('${Secrets.geminiBaseUrl}/chat/completions'),
+            headers: {
+              'Authorization': 'Bearer ${Secrets.geminiApiKey}',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'model': Secrets.geminiModel,
+              'response_format': {'type': 'json_object'},
+              'messages': [
+                {'role': 'system', 'content': _system},
+                {'role': 'user', 'content': transcript},
+              ],
+            }),
+          )
+          .timeout(const Duration(seconds: 12));
+
+      if (res.statusCode != 200) return keywordFallbackAnalysis(transcript);
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      final content = body['choices']?[0]?['message']?['content'] as String?;
+      if (content == null) return keywordFallbackAnalysis(transcript);
+      final parsed = jsonDecode(_stripFences(content)) as Map<String, dynamic>;
+      return Analysis.fromJson(parsed);
+    } catch (_) {
+      return keywordFallbackAnalysis(transcript);
+    }
+  }
+
+  static String _stripFences(String s) {
+    final t = s.trim();
+    if (t.startsWith('```')) {
+      return t
+          .replaceFirst(RegExp(r'^```[a-zA-Z]*\n?'), '')
+          .replaceFirst(RegExp(r'```$'), '')
+          .trim();
+    }
+    return t;
+  }
 }
