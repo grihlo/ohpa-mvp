@@ -109,7 +109,7 @@ Check-in completes locally → score shown immediately → user edits & sends �
 ## 8. UI surfaces
 
 - **Check-in screen:** plays the caretaker-voice question → tap to answer → tap to stop → shows transcript (editable) → score result + band → editable share message → send. Demo-mode toggle for canned transcript.
-- **Dashboard (per user, private by default):** today's score + band, trend line (seeded history), structured fields (mood, energy, sleep, activity, speech, meds) and a wearable card labeled "Oura · demo data."
+- **Dashboard (per user, private by default):** today's score + band, trend line (seeded history), structured fields (mood, energy, sleep, activity, meds — matching the Analyzer output) and a wearable card labeled "Oura · demo data."
 - **Partner view:** latest shared update (message + attached score + short trend summary). Warm, glanceable, not clinical. Red-flag banner when applicable.
 - **Pairing:** enter/generate a pair code to form a relationship.
 
