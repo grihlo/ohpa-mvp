@@ -38,4 +38,55 @@ class SyncRepository {
         .limit(1);
     return (rows as List).isEmpty ? null : rows.first as Map<String, dynamic>;
   }
+
+  /// Push a completed check-in's synced fields (NEVER the transcript/audio).
+  Future<void> pushCheckIn({
+    required String relationshipId,
+    required int score,
+    required String bandId,
+    required Map<String, dynamic> structuredReport,
+    required List<String> flags,
+  }) async {
+    await _db.from('check_ins').insert({
+      'relationship_id': relationshipId,
+      'user_id': userId,
+      'structured_report': structuredReport,
+      'score': score,
+      'band': bandId,
+      'flags': flags,
+    });
+  }
+
+  /// This user's check-in scores, oldest -> newest, for the trend line.
+  Future<List<int>> myScoreHistory(String relationshipId) async {
+    final rows = await _db
+        .from('check_ins')
+        .select('score, ts')
+        .eq('relationship_id', relationshipId)
+        .eq('user_id', userId)
+        .order('ts', ascending: true);
+    return [for (final r in rows as List) (r['score'] as num).toInt()];
+  }
+
+  /// Seed ~7 days of demo history for this user if none exists yet.
+  Future<void> seedHistoryIfEmpty(String relationshipId) async {
+    final existing = await myScoreHistory(relationshipId);
+    if (existing.isNotEmpty) return;
+    const demoScores = [74, 71, 68, 72, 66, 70, 73];
+    final now = DateTime.now();
+    for (var i = 0; i < demoScores.length; i++) {
+      final s = demoScores[i];
+      await _db.from('check_ins').insert({
+        'relationship_id': relationshipId,
+        'user_id': userId,
+        'ts': now
+            .subtract(Duration(days: demoScores.length - i))
+            .toIso8601String(),
+        'structured_report': {'seeded': true},
+        'score': s,
+        'band': s >= 66 ? 'steady' : 'keep_an_eye',
+        'flags': <String>[],
+      });
+    }
+  }
 }
